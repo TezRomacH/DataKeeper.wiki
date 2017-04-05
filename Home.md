@@ -106,6 +106,7 @@ public void Decrease(string key, int valueToDecrease = 1);
 public void Decrease(string key, float valueToDecrease = 1f);
 public void Decrease(string key, double valueToDecrease = 1.0);
 ```
+If value by key is not of type of `valueToDecrease` it can't change value.
 
 ### Model is like a C# container
 DataKeeper doesn't implement any of IEnumerable, ICollection or IDictionary interfaces, but some functions and getters comes from this:
