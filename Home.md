@@ -1,4 +1,11 @@
 ## Welcome to the DataKeeper wiki!
+
+* [Setters](https://github.com/TezRomacH/DataKeeper/wiki#setters)
+* [Binders](https://github.com/TezRomacH/DataKeeper/wiki#binders)
+* [Getters](https://github.com/TezRomacH/DataKeeper/wiki#getters)
+* [Increasers & decreasers](https://github.com/TezRomacH/DataKeeper/wiki#increasers--decreasers)
+* [Model is like a C# container](https://github.com/TezRomacH/DataKeeper/wiki#model-is-like-a-c-container)
+
 DataKeeper is a thread-safe singleton.
 
 ```csharp
