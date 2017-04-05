@@ -1,1 +1,119 @@
 ## Welcome to the DataKeeper wiki!
+DataKeeper is a thread-safe singleton.
+
+```csharp
+Data d = Data.Instance; 
+```
+### Setters
+To set an object by a string key use method `Set` or use indexer:
+```csharp
+public void Set(string key, object value);
+public object this[string key] { get; set; }
+```
+### Binders
+Set will put a value to a model and call all triggers `OnChange` binded with this key.
+Triggers can be `OnChange` and `OnRemove`. Also you can specify additional conditions for execution by TriggerType. 
+```csharp
+[Flags]
+public enum TriggerType
+{
+    Before = 1,
+    After = 2,
+    Both = Before | After
+}
+```
+
+There are two ways to bind a key with an action:
+  - First one is to use `Bind<Method>Field`:
+  ```csharp
+  string key = "some_key";
+  Data.Instance.BindChangeField(key, () => Console.WriteLine($"Value by {key} is updated")); // Call trigger after changind by default
+  
+  Data.Instance.BindChangeField(key, 
+    () => Console.WriteLine($"Value by {key} is updated"), 
+    TriggerType.After); // Equivalent to the previous call
+  
+  Data.Instance.BindChangeField(key, SomeAction, TriggerType.Before); // Call it before Set(key, newValue)
+  
+  // Similarly for Remove
+  Data.Instance.BindRemoveField(key, SomeAction); // TriggerType.Before by default
+  Data.Instance.BindRemoveField(key, SomeAction, TriggerType.After); // TriggerType.Before by default
+  ```
+  - Second one is to use setter-only indexer:
+  ```csharp
+  Data data = Data.Instance; 
+  data[key, BindType.OnChange, TriggerType.After] = () => { ... };
+  ```
+`BindType` is enum flags:
+```csharp
+[Flags]
+public enum BindType
+{
+    OnChange = 1,
+    OnRemove = 2,
+    OnAll = OnChange | OnRemove
+}
+```
+
+To unbind actions by a key use:
+```csharp
+public void Unbind(string key); // Unbind all triggers both OnChange and OnRemove
+
+// Or specify what type you would like to unbind
+public void Unbind(string key, BindType bindType, TriggerType triggerType);
+```
+
+Currently there is no way to unbind one action by some id. May be this feature will be relesed in future.
+
+### Getters
+Getters may return an object or cast it to user-specified type. Notice, all getters may throw `KeyNotFoundException` or `ArgumentNullException` if key is `null` or doesn't exist in the model.
+```csharp
+// Returns object without casting
+public object Get(string key);
+public object this[string key] { get; set; }
+```
+Methods with casting may also throw `InvalidCastException`:
+```csharp
+public int GetInt(string key);
+public double GetDouble(string key);
+public bool GetBool(string key);
+
+// And you can also get a value by type of T
+public T Get<T>(string key);
+```
+All casting-getters have overloads with `default` value and can't throw both `KeyNotFoundException` and `InvalidCastException`. They return this defaul value if there is not key, or cast is invalid:
+```csharp
+public int GetInt(string key, int @default);
+public double GetDouble(string key, double @default);
+public bool GetBool(string key, bool @default);
+public T Get<T>(string key, T @default);
+```
+
+Some getters return value in any case.
+```csharp
+public string GetString(string key, string @default = ""); // returns Value.ToString() or @default
+public Type GetType(string key); // returns Value.GetType() or null
+```
+
+### Increasers & decreasers
+If you manipulate numeric types you may like increasers/decreasers:
+```csharp
+public void Increase(string key, int valueToIncrease = 1);
+public void Increase(string key, float valueToIncrease = 1f);
+public void Increase(string key, double valueToIncrease = 1.0);
+
+public void Decrease(string key, int valueToDecrease = 1);
+public void Decrease(string key, float valueToDecrease = 1f);
+public void Decrease(string key, double valueToDecrease = 1.0);
+```
+
+### Model is like a C# container
+DataKeeper doesn't implement any of IEnumerable, ICollection or IDictionary interfaces, but some functions and getters comes from this:
+```csharp
+int count = Data.Instance.Count; // returns count of keys in the model (getter-only)
+
+public void Clear(); // Clear the model
+public bool ContainsKey(string key); // returns true if key is in model
+
+public void Remove(string key); // remove key with binded actions and call all OnRemove triggers
+```
