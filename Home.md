@@ -32,6 +32,11 @@ public enum TriggerType
 
 There are two ways to bind a key with an action:
   - First one is to use `Bind<Method>Field`:
+```csharp
+  public void BindChangeField(string key, Action action, TriggerType triggerType = TriggerType.After);
+  public void BindRemoveField(string key, Action action, TriggerType triggerType = TriggerType.Before);
+```
+
   ```csharp
   string key = "some_key";
   Data.Instance.BindChangeField(key, () => Console.WriteLine($"Value by {key} is updated")); // Call trigger after changind by default
@@ -51,7 +56,7 @@ There are two ways to bind a key with an action:
   Data data = Data.Instance; 
   data[key, BindType.OnChange, TriggerType.After] = () => { ... };
   ```
-`BindType` is enum flags:
+Where `BindType` is enum flags:
 ```csharp
 [Flags]
 public enum BindType
@@ -88,7 +93,7 @@ public bool GetBool(string key);
 // And you can also get a value by type of T
 public T Get<T>(string key);
 ```
-All casting-getters have overloads with `default` value and can't throw both `KeyNotFoundException` and `InvalidCastException`. They return this defaul value if there is not key, or cast is invalid:
+All casting-getters have overloads with `default` value and can't throw neither `KeyNotFoundException`, `ArgumentNullException` nor `InvalidCastException`. They return this defaul value if there is not key, or cast is invalid:
 ```csharp
 public int GetInt(string key, int @default);
 public double GetDouble(string key, double @default);
@@ -114,6 +119,15 @@ public void Decrease(string key, float valueToDecrease = 1f);
 public void Decrease(string key, double valueToDecrease = 1.0);
 ```
 If value by key is not of type of `valueToDecrease` it can't change value.
+In case there is no such key the increaser/decreaser put valueToIncrease/valueToDecrease to the model.
+
+To avoid errors with overloads specify a specific type:
+```csharp
+string intKey = "intKey", doubleKey = "doubleKey";
+
+Data.Inctance.Increase(intKey , (int) 3);
+Data.Inctance.Decrease(doubleKey , (double) 6);
+```
 
 ### Model is like a C# container
 DataKeeper doesn't implement any of IEnumerable, ICollection or IDictionary interfaces, but some functions and getters comes from this:
