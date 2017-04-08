@@ -168,7 +168,7 @@ To delete both data and triggers use `Clear(string key)`:
 ```csharp
 Data.Instance.Clear("some_key");
 
-Data.Instance.Clear(); // Will delete the entire model. All keys.
+Data.Instance.Clear(); // Will delete the entire model. All keys, triggers and values.
 ```
 
 `Clear(key)` is equivalent to calling `Remove(key)` then `Unbind(key)` or vice versa: `Unbind(key)` then `Remove(key)`.
