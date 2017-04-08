@@ -4,7 +4,7 @@
 * [Binders](https://github.com/TezRomacH/DataKeeper/wiki#binders)
 * [Getters](https://github.com/TezRomacH/DataKeeper/wiki#getters)
 * [Increasers & decreasers](https://github.com/TezRomacH/DataKeeper/wiki#increasers--decreasers)
-* [Remove](https://github.com/TezRomacH/DataKeeper/wiki#remove-and-clear)
+* [Remove and clear](https://github.com/TezRomacH/DataKeeper/wiki#remove-and-clear)
 * [The model is like a C# container](https://github.com/TezRomacH/DataKeeper/wiki#model-is-like-a-c-container)
 
 DataKeeper is a thread-safe singleton.
