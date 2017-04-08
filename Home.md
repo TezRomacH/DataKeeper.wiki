@@ -4,7 +4,8 @@
 * [Binders](https://github.com/TezRomacH/DataKeeper/wiki#binders)
 * [Getters](https://github.com/TezRomacH/DataKeeper/wiki#getters)
 * [Increasers & decreasers](https://github.com/TezRomacH/DataKeeper/wiki#increasers--decreasers)
-* [Model is like a C# container](https://github.com/TezRomacH/DataKeeper/wiki#model-is-like-a-c-container)
+* [Remove](https://github.com/TezRomacH/DataKeeper/wiki#remove-and-clear)
+* [The model is like a C# container](https://github.com/TezRomacH/DataKeeper/wiki#model-is-like-a-c-container)
 
 DataKeeper is a thread-safe singleton.
 
@@ -83,6 +84,8 @@ Getters may return an object or cast it to user-specified type. Notice, all gett
 // Returns object without casting
 public object Get(string key);
 public object this[string key] { get; set; }
+
+public object this[string key, object @default] { get; } // getter with default value
 ```
 Methods with casting may also throw `InvalidCastException`:
 ```csharp
@@ -129,13 +132,64 @@ Data.Inctance.Increase(intKey , (int) 3);
 Data.Inctance.Decrease(doubleKey , (double) 6);
 ```
 
-### Model is like a C# container
+### Remove and clear
+Often we need to free space. DataKeeper allows us to bind `Remove` with actions (see [Binders](https://github.com/TezRomacH/DataKeeper/wiki#binders)).
+All the triggers associated with the key will remain. 
+Below is an example of code that does not allow you to delete data if the user does not have rights.
+```csharp
+string key = "key_to_double";
+
+Data.Instance.BindRemoveField(key, () =>
+{
+    Log.Warning($"An attempt was made to remove data for the \'{key}\' key!");
+    var d = Data.Instance.GetDouble(key, double.NaN);
+    if (double.IsNaN(d) || Data.Instance.GetBool("user_has_deletion_rights", true))
+    {
+        Log.Success("There are permissions to delete!");
+        Data.Instance.Set(key + "_cancel_deletion", double.NaN);
+    }
+    else
+    {
+        Log.Error("No permission to delete! The data will be returned!");
+        Data.Instance.Set(key + "_cancel_deletion", d);
+    }
+});
+Data.Instance.BindRemoveField(key, () =>
+{
+    var d = Data.Instance.GetDouble(key + "_cancel_deletion", double.NaN);
+    if(!double.IsNaN(d))
+        Data.Instance.Set(key, d);
+}, TriggerType.After);
+```
+
+Now if the value of `user_has_deletion_rights` is false then our data will be restored in the model while removing.
+
+To delete both data and triggers use `Clear(string key)`:
+```csharp
+Data.Instance.Clear("some_key");
+
+Data.Instance.Clear(); // Will delete the entire model. All keys.
+```
+
+`Clear(key)` is equivalent to calling `Remove(key)` then `Unbind(key)` or vice versa: `Unbind(key)` then `Remove(key)`.
+
+### The model is like a C# container
 DataKeeper doesn't implement any of IEnumerable, ICollection or IDictionary interfaces, but some functions and getters comes from this:
 ```csharp
 int count = Data.Instance.Count; // returns count of keys in the model (getter-only)
 
-public void Clear(); // Clear the model
 public bool ContainsKey(string key); // returns true if key is in model
+```
 
-public void Remove(string key); // remove key with binded actions and call all OnRemove triggers
+But there is a way to get a collection of Keys of the model:
+```csharp
+public IReadOnlyCollection<string> Keys { get; }
+```
+You can enumerate over `Keys` and use LINQ over it.
+```csharp
+foreach (string key in Data.Instance.Keys) { ... }
+
+Data.Instance.Keys.Select(key => ...);
+Data.Instance.Keys.Where(key => ...);
+// etc
 ```
