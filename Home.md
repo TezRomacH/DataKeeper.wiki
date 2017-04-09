@@ -159,6 +159,7 @@ Data.Instance.BindRemoveField(key, () =>
     var d = Data.Instance.GetDouble(key + "_cancel_deletion", double.NaN);
     if(!double.IsNaN(d))
         Data.Instance.Set(key, d);
+    Data.Instance.Clear(key + "_cancel_deletion");
 }, TriggerType.After);
 ```
 
